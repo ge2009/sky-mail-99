@@ -1,0 +1,19 @@
+# Local state, builds, and development tools
+/public/
+/build/
+/tmp/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+*.log
+*.bak*
+*.swp
+.env*
+*.pem
+*.key
+*.p12
+*.crt
+.venv/
+node_modules/
+.DS_Store

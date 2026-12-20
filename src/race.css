@@ -1,0 +1,98 @@
+.testPortal{gap:clamp(10px,1.25vw,24px)}
+.testPortal .duelButton{background:linear-gradient(#00b7af,#087a88);box-shadow:inset 0 3px #6ae4d4,0 4px var(--ink),0 8px #17507928}
+.testPortal .duelButton .keyBadge{background:#0e737e;box-shadow:0 2px #055962;border-color:#98ede2}
+.lobby,.room,.podium{width:min(100%,620px);gap:16px}
+.room h2,.lobby h2{font-size:clamp(21px,2vw,28px)}
+.roomJoin,.raceSizes,.raceModes,.ticket,.podiumTeams{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.roomJoin input,#copyRoom{user-select:text;-webkit-user-select:text;border-radius:18px;font:750 18px/1.5 system-ui;color:var(--ink);padding:10px;min-width:0;width:100%;background:white;border:2px solid #95bdda;text-align:center}
+.roomJoin input{text-transform:uppercase;letter-spacing:.05em}
+.roomJoin button,.ticket button{font-size:17px;padding:10px 17px}
+.roomJoin button{border-radius:18px}
+.raceDivider{display:flex;align-items:center;gap:15px;width:100%;color:#557389;font-size:15px}
+.raceDivider:before,.raceDivider:after{content:'';flex:1;height:1px;border-bottom:2px dashed #c5dada}
+.raceModes button,.raceSizes button{flex:1;min-height:42px;border-radius:16px;padding:10px 3px;flex-direction:column;background:#e0f2fc;box-shadow:0 3px #a6cadd}
+.raceModes button{gap:4px}
+.raceModes small{font-size:14px}
+.raceModes button[aria-pressed=true],.raceSizes button[aria-pressed=true]{background:#097e83;color:#fff;box-shadow:0 3px #005c68,inset 0 3px #33aba9}
+.raceSizes{margin-bottom:8px}
+.roomNote,.crew small,.roomList small{font-size:15px;color:#46657f;line-height:1.65}
+.roomList{width:100%;text-align:left}
+.roomList button{display:flex;width:100%;justify-content:space-between;border-top:1px dashed #b2ccd9;padding:10px 2px;text-align:left;font-size:16px}
+.roomList h3{font-size:17px;margin-bottom:8px}
+.roomList small,.podium small{display:block}
+.crewFaces{display:flex;align-items:center;gap:20px}
+.crewFaces svg{width:88px}
+.crewFaces svg:nth-child(2){width:58px;rotate:-12deg;animation:bob 1.6s ease-in-out infinite}
+.team0{--team:#b23d26;--bg:#ffe5cf;--fill:#ff7554}
+.team1{--team:#17598e;--bg:#d9f1ff;--fill:#3999e8}
+.crews{width:100%;display:grid;gap:10px}
+.crew,.podiumTeams>div{color:var(--team);background:var(--bg);border-radius:18px;padding:12px 16px}
+.crew>div:first-child{display:flex;justify-content:space-between;align-items:center}
+.runway{height:10px;margin:8px 0 4px;border-radius:12px;background:#ffffffce;overflow:hidden}
+.runway i{height:100%;background:var(--fill);display:block;border-radius:12px;transition:width .25s}
+.room .primary{font-size:21px}
+.ticket{border-top:2px dashed #edd6b3;padding-top:14px;font-size:16px;flex-wrap:wrap}
+.ticket b{font-family:ui-monospace,monospace;user-select:all;font-size:21px;color:#424190}
+.bigCount{font-size:50px;color:#d05526;font-weight:950}
+.crews.compact{gap:6px}
+.compact .crew{padding:5px 14px;font-size:15px;border-radius:12px}
+.compact .runway{margin:4px 0;height:7px}
+.raceWatch{font-size:21px;color:#147572;font-variant-numeric:tabular-nums}
+.racing .equation{font-size:clamp(38px,6vh,60px)}
+#netMessage{font-size:14px;color:#923914}
+#netMessage:empty{display:none}
+.podiumTeams>div{display:flex;flex:1;align-items:center;flex-direction:column;gap:4px}
+.podiumTeams strong{font-size:clamp(23px,3vw,34px)}
+.podiumTeams svg{width:74px}
+.podium h2{display:flex;align-items:center;gap:7px}
+.podium h2 svg{fill:#ffcd46;color:#b4720c}
+.podium table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.podium th,.podium td{border-bottom:1px dashed #d5ded4;padding:7px 3px}
+.podium td.right{color:#107351}
+.podium td.miss{color:#be3f2c}
+.podium small{color:#46657f}
+.onlineLink{display:inline-flex;text-decoration:none;color:var(--ink);font-size:18px}
+.connecting main{pointer-events:none;opacity:.72}
+@media(max-width:740px){
+ .testPortal button{padding:.5em .92em;font-size:clamp(14px,4.25vw,18px)}
+ .lobby,.room,.podium{font-size:16px;gap:14px}
+ .raceSizes,.raceModes,.roomJoin,.podiumTeams{gap:8px}
+ .roomJoin input{font-size:16px;letter-spacing:0}
+ .roomJoin button{padding:10px 12px;font-size:16px}
+ .raceModes small{font-size:12px}
+ .roomNote,.crew small,.roomList small{font-size:13px}
+ .ticket{gap:6px 10px}
+ .ticket b{font-size:18px}
+ .ticket button{height:40px;font-size:15px}
+ .crewFaces svg{width:66px}
+ .podiumTeams>div{padding:10px 2px;font-size:14px}
+ .podium h2{font-size:22px}
+ .racing .keys{margin:4px 0}
+ .racing .num{min-height:42px}
+}
+@media(max-width:370px){.raceModes small{font-size:11px}.lobby,.room,.podium{padding:23px 13px}.roomJoin input{padding:10px 3px;font-size:15px}}
+@media(max-height:700px){.racing{gap:6px}.racing .equation{font-size:36px}.racing .num{min-height:38px}.raceWatch{font-size:16px}}
+@media(max-height:535px) and (orientation:landscape){.racing .keys{grid-row:1/5}.testPortal button{font-size:13px}}
+
+.runway{margin-inline:7px}
+.runway i{position:relative}
+.runway .lucide{position:absolute;right:-9px;top:50%;transform:translateY(-50%) rotate(45deg);width:19px;height:19px;fill:white;stroke-width:2.5}
+.podiumTeams small{font-size:14px;line-height:1.6}
+@media(max-width:430px){.podiumTeams small{font-size:11px}}
+dialog .onlineLink{margin:15px auto 0;display:flex;max-width:max-content}
+@media(max-width:480px){
+ .room{padding:17px 14px;gap:11px}
+ .room .crewFaces svg{width:54px}
+ .room h2{font-size:19px}
+ .room .crew{padding:8px 12px}
+ .room .ticket{padding-top:9px}
+ .room .primary{padding:10px 24px}
+}
+@media(max-height:640px) and (max-width:480px){
+ .room{gap:9px;padding:12px}
+ .room .crewFaces{display:none}
+ .room h2{font-size:17px}
+ .room .crews{gap:6px}
+ .room .crew{padding:6px 10px}
+ .room .roomNote{line-height:1.4}
+}
