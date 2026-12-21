@@ -251,6 +251,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type','application/json; charset=utf-8')
         self.send_header('Cache-Control','no-store')
+        origin=self.headers.get('Origin')
+        if self.path=='/api/setup/wechat' and origin in {'http://127.0.0.1:18802','http://localhost:18802'}:
+            self.send_header('Access-Control-Allow-Origin',origin)
+            self.send_header('Access-Control-Allow-Headers','Content-Type, X-Setup-Token')
+            self.send_header('Access-Control-Allow-Methods','POST, OPTIONS')
+            self.send_header('Vary','Origin')
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -280,6 +286,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def do_OPTIONS(self):
+        if self.path=='/api/setup/wechat':
+            self.send_response(204)
+            origin=self.headers.get('Origin')
+            if origin in {'http://127.0.0.1:18802','http://localhost:18802'}:
+                self.send_header('Access-Control-Allow-Origin',origin)
+                self.send_header('Access-Control-Allow-Headers','Content-Type, X-Setup-Token')
+                self.send_header('Access-Control-Allow-Methods','POST, OPTIONS')
+                self.send_header('Vary','Origin')
+            self.end_headers(); return
+        self.send_error(404)
 
     def do_POST(self):
         try:
