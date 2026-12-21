@@ -19,7 +19,7 @@ function cleanName(value){return String(value||'').replace(/[<>\\]/g,'').replace
 function esc(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function profileData(){const p=save.profile||{};return {name:cleanName(p.name),avatar:avatarInfo(p.avatar||avatarDefault).id}}
 function profilePayload(){return profileData()}
-function profileEditor(){const p=profileData();modal(`<h2>我的飞行员资料</h2><p class="story">给自己取一个名字，再选一张喜欢的头像吧。</p><label class="profileLabel" for="profileName">昵称</label><input id="profileName" class="profileName" maxlength="12" autocomplete="nickname" value="${esc(p.name)}"><div class="avatarChoices">${avatarChoices.map(a=>btn('profileAvatar:'+a.id,`${avatarVisual(a.id)}<small>${a.label}</small>`,'avatarChoice',`aria-pressed="${a.id===p.avatar}"`)).join('')}</div><div class="center smallActions">${btn('close','下次再改','soft')}${btn('profileSave','保存资料','primary')}</div>`,'profileEditor');$('#profileName').focus()}
+function profileEditor(){const p=profileData();modal(`<h2>我的飞行员资料</h2><p class="story">给自己取一个名字，再选一张喜欢的头像吧。微信登录配置后，可用微信头像和昵称自动填入。</p><label class="profileLabel" for="profileName">昵称</label><input id="profileName" class="profileName" maxlength="12" autocomplete="nickname" value="${esc(p.name)}"><div class="avatarChoices">${avatarChoices.map(a=>btn('profileAvatar:'+a.id,`${avatarVisual(a.id)}<small>${a.label}</small>`,'avatarChoice',`aria-pressed="${a.id===p.avatar}"`)).join('')}</div><div class="center smallActions">${btn('wechatLogin','微信登录','soft')}${btn('close','下次再改','soft')}${btn('profileSave','保存资料','primary')}</div>`,'profileEditor');$('#profileName').focus()}
 function profileCard(){const p=profileData();return `<div class="profileCard">${avatarVisual(p.avatar)}<div><small>本次飞行员</small><b>${esc(p.name)}</b></div>${btn('profileEdit','修改','soft')}</div>`}
 let race=null,channel=0,pollTimer,displayTimer,requestNumber=0,lastState=0,
     modeChoice='relay',sizeChoice=10,playerKey='',pendingAction=false,screenTag='',clockOffset=0;
@@ -111,6 +111,7 @@ function setOption(el){
 function raceAction(a,n,el){
  if(a==='raceMenu')return raceLobby();
  if(a==='profileEdit')return profileEditor();
+ if(a==='wechatLogin'){location.href='/auth/wechat/start';return}
  if(a.startsWith('profileAvatar:')){document.querySelectorAll('.avatarChoice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.do===a));return setOption(el)}
  if(a==='profileSave'){const name=cleanName($('#profileName')?.value);const selected=document.querySelector('.avatarChoice[aria-pressed=true]')?.dataset.do?.split(':')[1]||profileData().avatar;save.profile={name,avatar:avatarInfo(selected).id};persist();closeDialog();if(race)contact('state');else raceLobby();return toast('资料已保存，出发吧！')}
  if(a==='raceImport'&&luggage){
@@ -268,3 +269,5 @@ function fireworks(){
   for(let i=0;i<22;i++){const e=document.createElement('i'),a=i*Math.PI*2/22,s=65+Math.random()*90;e.className='firework';e.style.cssText=`left:${x}px;top:${y}px;background:${colors[(i+n)%colors.length]};--dx:${Math.cos(a)*s}px;--dy:${Math.sin(a)*s}px`;document.body.append(e);e.addEventListener('animationend',()=>e.remove(),{once:true})}
  },n*180)
 }
+async function loadWechatProfile(){try{const r=await fetch('/api/auth/me',{credentials:'same-origin'});const p=await r.json();if(p.authenticated&&p.name){save.profile={name:cleanName(p.name),avatar:avatarInfo(p.avatar).id};persist()}}catch{}}
+setTimeout(loadWechatProfile,50);
