@@ -24,4 +24,6 @@ const icons='''+json.dumps(icons,ensure_ascii=False)+''';
 '''+read('fontlicense')+'\n'+read('lucide-license.txt')+'''--></body></html>'''
 P('public').mkdir(exist_ok=True)
 P('public/index.html').write_text(out)
+verify=P('MP_verify_4mM3BWVHeQwfvV7L.txt')
+if verify.exists(): (P('public')/verify.name).write_bytes(verify.read_bytes())
 print(len(out.encode()))
