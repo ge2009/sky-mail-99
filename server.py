@@ -268,6 +268,7 @@ class Handler(BaseHTTPRequestHandler):
             path=urlsplit(self.path)
             if path.path=='/api/auth/config': return self.reply(200,auth_config())
             if path.path=='/api/auth/me': return self.reply(200,current_wechat(self.headers.get('Cookie')) or {'authenticated':False})
+            if path.path=='/api/auth/url': return self.reply(200,{'url':auth_start()})
             if path.path=='/auth/wechat/start':
                 target=auth_start(); self.send_response(302); self.send_header('Location',target); self.end_headers(); return
             if path.path=='/auth/wechat/callback':
