@@ -208,7 +208,9 @@ def auth_start():
         raw=secrets.token_urlsafe(24); digest=hashlib.sha256(raw.encode()).hexdigest(); now=clock()
         db.execute('DELETE FROM wechat_states WHERE expires<=?',(now,))
         db.execute('INSERT INTO wechat_states VALUES(?,?)',(digest,now+300000))
-    target='https://open.weixin.qq.com/connect/qrconnect?'+urlencode({'appid':appid,'redirect_uri':callback,'response_type':'code','scope':'snsapi_login','state':raw})+'#wechat_redirect'
+    # 公众号凭据使用网页授权。snsapi_login 属于开放平台网站应用，
+    # 用公众号 AppID 会被微信返回“Scope 参数错误或没有 Scope 权限”。
+    target='https://open.weixin.qq.com/connect/oauth2/authorize?'+urlencode({'appid':appid,'redirect_uri':callback,'response_type':'code','scope':'snsapi_userinfo','state':raw})+'#wechat_redirect'
     return target
 
 
@@ -270,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
                 target=auth_start(); self.send_response(302); self.send_header('Location',target); self.end_headers(); return
             if path.path=='/auth/wechat/callback':
                 session,_,_=auth_callback(parse_qs(path.query),self.headers.get('Cookie'))
-                self.send_response(302); self.send_header('Set-Cookie',f'wx_session={session}; Max-Age=2592000; Path=/; Secure; HttpOnly; SameSite=Lax'); self.send_header('Location','/#play'); self.end_headers(); return
+                self.send_response(302); self.send_header('Set-Cookie',f'wx_session={session}; Max-Age=2592000; Path=/; Secure; HttpOnly; SameSite=Lax'); self.send_header('Location','/'); self.end_headers(); return
         except ValueError as e:
             if len(e.args)==2 and isinstance(e.args[0],int): return self.reply(e.args[0],{'error':e.args[1]})
             return self.reply(400,{'error':'请求格式有误'})

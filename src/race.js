@@ -26,7 +26,7 @@ function wechatHomeCard(){
  const p=profileData();
  return `<section class="wechatHomeCard ${signed?'signed':''}" id="wechatHomeCard">
   <div class="wechatHomeIdentity">${avatarVisual(p.avatar,'wechatHomeAvatar')}<div><small>${signed?'微信已授权':'给小机长绑定一个身份'}</small><strong>${signed?esc(p.name):'扫码登录，昵称头像自动同步'}</strong><span>${signed?'资料已同步，可以继续飞行':'下次换设备也能认出你'}</span></div></div>
-  <div class="wechatHomeActions">${signed?btn('profileEdit','修改资料','wechatSecondary'):btn('wechatLogin','微信授权','wechatPrimary')}</div>
+  <div class="wechatHomeActions">${signed?btn('profileEdit','修改资料','wechatSecondary'):btn('wechatLogin','微信登录','wechatPrimary')}</div>
  </section>`;
 }
 function refreshWechatHomeCard(){const card=$('#wechatHomeCard');if(card)card.outerHTML=wechatHomeCard()}
