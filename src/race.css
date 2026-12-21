@@ -96,3 +96,10 @@ dialog .onlineLink{margin:15px auto 0;display:flex;max-width:max-content}
  .room .crew{padding:6px 10px}
  .room .roomNote{line-height:1.4}
 }
+.profileCard{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:#ffffffb8;border:2px dashed #9acfe0;border-radius:18px;text-align:left}
+.profileCard>div:not(.avatarVisual){display:grid;flex:1}.profileCard small{font-size:12px;color:#557389}.profileCard b{font-size:17px}.profileCard button{font-size:14px;padding:7px 12px}
+.avatarVisual{display:inline-grid;place-items:center;width:58px;height:58px;flex:none;border-radius:50%;background:var(--avatar-bg,#e4f7ff);border:3px solid white;box-shadow:0 3px 0 #6da9c6;font-size:34px;line-height:1}
+.profileEditor{max-width:560px}.profileLabel{align-self:flex-start;font-size:15px;color:#557389}.profileName{width:100%;border:2px solid #9acfe0;border-radius:16px;padding:10px 14px;font:700 18px system-ui;color:var(--ink);box-sizing:border-box}
+.avatarChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;margin:5px 0}.avatarChoice{flex-direction:column;min-height:94px;padding:8px 4px;border-radius:16px;background:#e4f5fb;box-shadow:0 3px #a8cddd}.avatarChoice small{font-size:12px}.avatarChoice[aria-pressed=true]{background:#fff0ad;box-shadow:0 3px #e5ad39;transform:translateY(-2px)}
+.crewIdentity{display:flex;align-items:center;gap:8px}.crewIdentity>b{margin-left:auto}.crewAvatar{width:30px;height:30px;font-size:18px;border-width:2px;box-shadow:0 2px 0 #6da9c6}.firework{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:90;animation:firework-pop .9s cubic-bezier(.2,.8,.3,1) forwards}@keyframes firework-pop{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.8)}}
+@media(max-width:500px){.avatarChoices{grid-template-columns:repeat(4,1fr);gap:6px}.avatarChoice{min-height:78px}.avatarVisual{width:46px;height:46px;font-size:27px}.avatarChoice small{font-size:10px}.profileCard .avatarVisual{width:42px;height:42px;font-size:25px}}

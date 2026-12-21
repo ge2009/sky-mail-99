@@ -35,8 +35,9 @@ class RoomTests(unittest.TestCase):
         return server.play(action, {**body, **values})
 
     def create(self, mode='relay', size=5):
-        room = self.call(0, 'create', mode=mode, size=size, mail=12, stamps=3)
+        room = self.call(0, 'create', mode=mode, size=size, mail=12, stamps=3, name='小飞侠', avatar='peppa')
         self.code = room['code']
+        self.assertEqual(len(self.code), 6)
         return room
 
     def rejected(self, status, *args, **kwargs):
@@ -77,7 +78,7 @@ class RoomTests(unittest.TestCase):
         self.assertTrue(report['complete'])
         self.assertEqual(first, second)
         self.assertEqual(first, report['ids'])
-        self.assertEqual(report['players'], self.call(0)['players'])
+        self.assertEqual([{k:v for k,v in p.items() if k!='online'} for p in report['players']], [{k:v for k,v in p.items() if k!='online'} for p in self.call(0)['players']])
         a, b = report['players']
         self.assertEqual((a['time'], b['time']), (5*843, 5*1250))
         self.assertEqual(a['splits'], [843]*5)
@@ -134,6 +135,7 @@ class RoomTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             self.assertEqual(sorted(pool.map(attempt, (1, 2))), [1, 409])
         self.assertEqual(len(self.call(0)['players']), 2)
+        self.assertEqual(self.call(0)['players'][0]['name'], '小飞侠')
 
     def test_all_questions_and_limits(self):
         self.rejected(400, 0, 'create', mode='relay', size=46)
@@ -154,6 +156,9 @@ class RoomTests(unittest.TestCase):
         with closing(sqlite3.connect(server.DB)) as db:
             record = db.execute('SELECT data FROM rooms').fetchone()[0]
             self.assertNotIn(self.users[0], record)
+            self.assertIn('\\u5c0f\\u98de\\u4fa0', record)
+            self.assertIn('peppa', record)
+            self.assertIsNotNone(db.execute('SELECT name FROM user_profiles').fetchone())
         self.time += 48 * 3600_000
         self.rejected(404, 0)
         self.rejected(404, 1, 'join')

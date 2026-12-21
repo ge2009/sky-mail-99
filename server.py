@@ -14,6 +14,15 @@ from urllib.parse import urlsplit
 DB = os.environ.get('MAIL_DB', 'rooms.sqlite3')
 PUBLIC = Path(__file__).parent / 'public'
 ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+AVATARS = {'cinnamoroll','peppa','kitty','panda','bunny','unicorn','frog','bear'}
+DEFAULT_NAME = '小机长'
+
+def profile(body):
+    raw = str(body.get('name') or DEFAULT_NAME)
+    name = ''.join(ch for ch in raw if ch not in '<>\\').strip()
+    name = ' '.join(name.split())[:12] or DEFAULT_NAME
+    avatar = body.get('avatar') if body.get('avatar') in AVATARS else 'cinnamoroll'
+    return name, avatar
 QUESTIONS = [10*a+b for b in range(1,10) for a in range(1,b+1)]
 TTL = 48 * 3600 * 1000
 
@@ -32,6 +41,7 @@ def init():
         db.execute('PRAGMA journal_mode=WAL')
         db.execute('CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY, expires INTEGER, data TEXT)')
         db.execute('CREATE INDEX IF NOT EXISTS expiration ON rooms(expires)')
+        db.execute('CREATE TABLE IF NOT EXISTS user_profiles(token TEXT PRIMARY KEY, name TEXT, avatar TEXT, updated INTEGER, games INTEGER DEFAULT 0)')
         db.commit()
 
 
@@ -40,8 +50,9 @@ def count(value, maximum):
 
 
 def seat(token, body):
-    return dict(token=token, stamps=count(body.get('stamps'),9), mail=count(body.get('mail'),45),
-                ready=False, start=0, answers=[], elapsed=[])
+    name, avatar = profile(body)
+    return dict(token=token, name=name, avatar=avatar, stamps=count(body.get('stamps'),9), mail=count(body.get('mail'),45),
+                ready=False, start=0, answers=[], elapsed=[], seen=clock())
 
 
 def snapshot(room, code, who, now):
@@ -52,7 +63,7 @@ def snapshot(room, code, who, now):
                   you=who, complete=complete, players=[])
     for i,p in enumerate(players):
         done = len(p['answers'])
-        item = dict(done=done, start=p['start'], ready=p['ready'], mail=p['mail'], stamps=p['stamps'])
+        item = dict(done=done, start=p['start'], ready=p['ready'], mail=p['mail'], stamps=p['stamps'], name=p.get('name', DEFAULT_NAME), avatar=p.get('avatar','cinnamoroll'), online=now-p.get('seen',0)<=15000)
         if done==total and (complete or i==who):
             item['time'] = p['elapsed'][-1]
             item['right'] = sum(ans==(qid//10)*(qid%10) for qid,ans in zip(room['ids'], p['answers']))
@@ -81,16 +92,20 @@ def play(action, body):
             size,mode=body.get('size'),body.get('mode')
             require(type(size) is int and size in [5,10,20,45] and mode in ['live','relay'])
             require(db.execute('SELECT count(*) FROM rooms').fetchone()[0]<10000,'邮局有点忙，稍后再试',503)
-            code=''.join(secrets.choice(ALPHABET) for _ in range(12))
+            code=''.join(secrets.choice(ALPHABET) for _ in range(6))
             token=hashlib.sha256((code+raw).encode()).hexdigest()
+            name, avatar = profile(body)
+            db.execute('INSERT INTO user_profiles(token,name,avatar,updated,games) VALUES(?,?,?,?,1) ON CONFLICT(token) DO UPDATE SET name=excluded.name, avatar=excluded.avatar, updated=excluded.updated, games=user_profiles.games+1',(token,name,avatar,now))
             room=dict(mode=mode, ids=secrets.SystemRandom().sample(QUESTIONS,size),
                       players=[seat(token,body)],expires=now+TTL)
             db.execute('INSERT INTO rooms VALUES(?,?,?)',(code,room['expires'],json.dumps(room)))
             return snapshot(room,code,0,now)
-        require(isinstance(code,str) and re.fullmatch('[A-Z2-9]{12}',code),'请填入 12 位房间码')
+        require(isinstance(code,str) and re.fullmatch('[A-Z2-9]{6}(?:[A-Z2-9]{6})?',code),'请填入 6 位房间码')
         row=db.execute('SELECT data FROM rooms WHERE code=?',(code,)).fetchone()
         require(row,'房间不存在或已过期',404)
         token=hashlib.sha256((code+raw).encode()).hexdigest()
+        name, avatar = profile(body)
+        db.execute('INSERT INTO user_profiles(token,name,avatar,updated,games) VALUES(?,?,?,?,1) ON CONFLICT(token) DO UPDATE SET name=excluded.name, avatar=excluded.avatar, updated=excluded.updated, games=user_profiles.games+1',(token,name,avatar,now))
         room=json.loads(row[0])
         players=room['players']
         who=next((i for i,p in enumerate(players) if secrets.compare_digest(p['token'],token)),None)
@@ -110,8 +125,11 @@ def play(action, body):
             me['seen']=now
             changed=True
         if action=='join':
-            me.update(mail=count(body.get('mail'),45),stamps=count(body.get('stamps'),9))
+            name, avatar = profile(body)
+            me.update(name=name, avatar=avatar, mail=count(body.get('mail'),45), stamps=count(body.get('stamps'),9), seen=now)
         elif action=='start' and not me['start']:
+            name, avatar = profile(body)
+            me.update(name=name, avatar=avatar, seen=now)
             me['ready']=True
             if room['mode']=='relay':
                 me['start']=now+3000
@@ -119,6 +137,7 @@ def play(action, body):
                 for p in players:
                     p['start']=now+3000
         elif action=='answer':
+            me['seen']=now
             index,value=body.get('index'),body.get('answer')
             require(0<me['start']<=now,'还没有起飞',409)
             require(type(index) is int and 0<=index<len(room['ids']) and index<=len(me['answers']))
@@ -128,7 +147,9 @@ def play(action, body):
                 me['answers'].append(value)
                 me['elapsed'].append(max(now-me['start'],(me['elapsed'] or [0])[-1]))
         elif action=='cancel' and not me['start']:
+            me['seen']=now
             me['ready']=False
+        if action=='state': me['seen']=now
         if action!='state' or changed:
             db.execute('UPDATE rooms SET data=? WHERE code=?',(json.dumps(room),code))
         return snapshot(room,code,who,now)

@@ -1,7 +1,26 @@
 'use strict';
 // Rooms are private to the two browsers. Only the invitation goes into the URL.
 const ONLINE='https://99.20200307.top/';
-const roomPattern=/^[A-HJ-NP-Z2-9]{12}$/;
+const roomPattern=/^[A-HJ-NP-Z2-9]{6}(?:[A-HJ-NP-Z2-9]{6})?$/;
+const avatarChoices=[
+ {id:'cinnamoroll',label:'玉桂狗',emoji:'🐶',color:'#bfefff'},
+ {id:'peppa',label:'小猪佩奇',emoji:'🐷',color:'#ffb6c9'},
+ {id:'kitty',label:'Hello Kitty',emoji:'🎀',color:'#fff0f4'},
+ {id:'panda',label:'熊猫团子',emoji:'🐼',color:'#dff6ef'},
+ {id:'bunny',label:'软萌兔',emoji:'🐰',color:'#ffe5ed'},
+ {id:'unicorn',label:'彩虹独角兽',emoji:'🦄',color:'#e7ddff'},
+ {id:'frog',label:'青蛙王子',emoji:'🐸',color:'#d9f6bd'},
+ {id:'bear',label:'蜂蜜小熊',emoji:'🐻',color:'#ffe0ad'}
+];
+const avatarDefault='cinnamoroll';
+function avatarInfo(id){return avatarChoices.find(a=>a.id===id)||avatarChoices[0]}
+function avatarVisual(id,cls=''){const a=avatarInfo(id);return `<span class="avatarVisual ${cls}" style="--avatar-bg:${a.color}" role="img" aria-label="${a.label}">${a.emoji}</span>`}
+function cleanName(value){return String(value||'').replace(/[<>\\]/g,'').replace(/\s+/g,' ').trim().slice(0,12)||'小机长'}
+function esc(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function profileData(){const p=save.profile||{};return {name:cleanName(p.name),avatar:avatarInfo(p.avatar||avatarDefault).id}}
+function profilePayload(){return profileData()}
+function profileEditor(){const p=profileData();modal(`<h2>我的飞行员资料</h2><p class="story">给自己取一个名字，再选一张喜欢的头像吧。</p><label class="profileLabel" for="profileName">昵称</label><input id="profileName" class="profileName" maxlength="12" autocomplete="nickname" value="${esc(p.name)}"><div class="avatarChoices">${avatarChoices.map(a=>btn('profileAvatar:'+a.id,`${avatarVisual(a.id)}<small>${a.label}</small>`,'avatarChoice',`aria-pressed="${a.id===p.avatar}"`)).join('')}</div><div class="center smallActions">${btn('close','下次再改','soft')}${btn('profileSave','保存资料','primary')}</div>`,'profileEditor');$('#profileName').focus()}
+function profileCard(){const p=profileData();return `<div class="profileCard">${avatarVisual(p.avatar)}<div><small>本次飞行员</small><b>${esc(p.name)}</b></div>${btn('profileEdit','修改','soft')}</div>`}
 let race=null,channel=0,pollTimer,displayTimer,requestNumber=0,lastState=0,
     modeChoice='relay',sizeChoice=10,playerKey='',pendingAction=false,screenTag='',clockOffset=0;
 function getPlayer(){
@@ -16,7 +35,7 @@ function getPlayer(){
 }
 function pastRooms(){return (save.rooms||[]).filter(x=>roomPattern.test(x.code)&&x.expires>Date.now())}
 function roomLink(code){return location.origin+'/#race='+code}
-function formatCode(code){return code.match(/.{4}/g).join(' ')}
+function formatCode(code){const group=code.length<=6?3:4;return code.match(new RegExp('.{1,'+group+'}','g')).join(' ')}
 const ticks=ms=>Math.round(Math.max(ms,0)/10);
 function duration(ms){return (ticks(ms)/100).toFixed(2)+' 秒'}
 function raceName(mode){return mode==='live'?'同时起飞':'接力挑战'}
@@ -24,7 +43,7 @@ function releaseReady(){
  const me=race?.players[race.you];
  if(me?.ready&&!me.start){
   fetch('/api/cancel',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({code:race.code,player:getPlayer()})}).catch(()=>{})
+    body:JSON.stringify({code:race.code,player:getPlayer(),...profilePayload()})}).catch(()=>{})
  }
 }
 window.addEventListener('pagehide',releaseReady);
@@ -51,7 +70,7 @@ function raceLobby(invite=''){
  const saved=pastRooms();
  show(pageHeader('双人飞行赛')+`<main class="paper lobby">
  <h2>${invite?'小伙伴邀请你一起飞！':'和小伙伴比一比'}</h2>
- <div class="roomJoin"><input id="roomCode" aria-label="房间码" placeholder="输入 12 位房间码" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="180" value="${roomPattern.test(invite)?invite:''}">${btn('raceJoin','加入','aux')}</div>
+ ${profileCard()}<div class="roomJoin"><input id="roomCode" aria-label="房间码" placeholder="输入 6 位房间码" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" value="${roomPattern.test(invite)?invite:''}">${btn('raceJoin','加入','aux')}</div>
  <div class="raceDivider">或创建新房间</div>
  <div class="raceModes">${['relay','live'].map((m,i)=>btn('raceMode:'+i,`${icon(i?'send':'mail')}<b>${raceName(m)}</b><small>${i?'两人准备好后同时开赛':'可以先后答，各自计时'}</small>`,'',`aria-pressed="${m===modeChoice}"`)).join('')}</div>
  <div class="raceSizes">${[5,10,20,45].map(n=>btn('raceSize:'+n,n+' 题','',`aria-pressed="${n===sizeChoice}"`)).join('')}</div>
@@ -91,6 +110,9 @@ function setOption(el){
 }
 function raceAction(a,n,el){
  if(a==='raceMenu')return raceLobby();
+ if(a==='profileEdit')return profileEditor();
+ if(a.startsWith('profileAvatar:')){document.querySelectorAll('.avatarChoice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.do===a));return setOption(el)}
+ if(a==='profileSave'){const name=cleanName($('#profileName')?.value);const selected=document.querySelector('.avatarChoice[aria-pressed=true]')?.dataset.do?.split(':')[1]||profileData().avatar;save.profile={name,avatar:avatarInfo(selected).id};persist();closeDialog();if(race)contact('state');else raceLobby();return toast('资料已保存，出发吧！')}
  if(a==='raceImport'&&luggage){
   save.delivered=[...new Set([...save.delivered,...luggage.mail])];
   save.stamps=[...new Set([...save.stamps,...luggage.stamps])];
@@ -103,7 +125,7 @@ function raceAction(a,n,el){
  if(a==='raceBack')return contact('join',{code:pastRooms()[n]?.code});
  if(a==='raceJoin'){
    const code=$('#roomCode').value.split('#race=').pop().toUpperCase().replace(/[\s-]/g,'');
-   if(!roomPattern.test(code))return toast('请输入 12 位房间码，或粘贴邀请链接');
+   if(!roomPattern.test(code))return toast('请输入 6 位房间码，或粘贴邀请链接');
    return contact('join',{code})
  }
  if(a==='raceShare')return shareRoom();
@@ -134,7 +156,7 @@ async function contact(action,data={}){
  if(!poll&&$('.duelLobby'))$('.duelLobby').classList.add('connecting');
  try{
   const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({code:race?.code,player:getPlayer(),mail:save.delivered.length,stamps:save.stamps.length,...data}),signal:control.signal});
+    body:JSON.stringify({code:race?.code,player:getPlayer(),mail:save.delivered.length,stamps:save.stamps.length,...profilePayload(),...data}),signal:control.signal});
   const result=await response.json().catch(()=>({}));
   if(version!==channel||seq<lastState||poll&&pendingAction)return;
   if(!response.ok||!result.players){
@@ -174,9 +196,9 @@ function sendAnswer(value){
 function crewName(i){return i?'蓝翼队':'红翼队'}
 function raceBars(compact=false){
  return `<div class="crews ${compact?'compact':''}">${[0,1].map(i=>{
- const p=race.players[i],title=crewName(i)+(race.you===i?' · 我':'');
+ const p=race.players[i],title=esc(p?.name||crewName(i))+(race.you===i?' · 我':'');
  const status=!p?'等加入':p.done===race.total?'已交卷':p.start?p.done+' / '+race.total:p.ready?'已准备':'待起飞';
- return `<section class="crew team${i}"><div><strong>${title}</strong><b>${status}</b></div><div class="runway"><i style="width:${100*(p?.done||0)/race.total}%">${p?icon('send'):''}</i></div>${compact?'':`<small>${p?'送信 '+p.mail+'/45 · 邮票 '+p.stamps+'/9':'把邀请链接发给朋友'}</small>`}</section>`
+ return `<section class="crew team${i}"><div class="crewIdentity">${p?avatarVisual(p.avatar,'crewAvatar'):''}<strong>${title}</strong><b>${status}${p?.online===false?' · 离线':''}</b></div><div class="runway"><i style="width:${100*(p?.done||0)/race.total}%">${p?icon('send'):''}</i></div>${compact?'':`<small>${p?'送信 '+p.mail+'/45 · 邮票 '+p.stamps+'/9':'把邀请链接发给朋友'}</small>`}</section>`
  }).join('')}</div>`
 }
 function updateClock(){
@@ -210,7 +232,7 @@ function renderRace(){
  const finished=me.done===total;
  const note=finished?'已交卷！等小伙伴完成后看对比':me.start?'准备起飞':me.ready?'准备好了，等对方一起出发':mode==='live'?'两人都准备好后，倒数三秒一起飞！':'先后答同一套题，各自计时';
  show(pageHeader(raceName(mode))+`<main class="paper room">
- <div class="crewFaces">${face(1)}${art('letter')}${face(7)}</div>
+ <div class="crewFaces">${avatarVisual(players[0]?.avatar)}${art('letter')}${avatarVisual(players[1]?.avatar||'kitty')}</div>
  <h2>${note}</h2>
  ${me.start&&!finished?'<div id="raceClock" class="bigCount"></div>':finished?`<p>答对 ${me.right} / ${total} 题 · 用时 ${duration(me.time)}</p>`:`<p class="roomNote">共 ${total} 题 · 开始后即使离开也会计时</p>`}
  ${raceBars()}
@@ -230,10 +252,19 @@ function raceReport(){
   return `<tr><th>${f.a} × ${f.b}<small>＝ ${f.n}</small></th>${players.map(p=>`<td class="${p.answers[k]===f.n?'right':'miss'}">${p.answers[k]===f.n?'✓ ':'✗ '}${p.answers[k]??'不会'}<small>${duration(p.splits[k])}</small></td>`).join('')}</tr>`
  }).join('');
  show(pageHeader('比赛成绩')+`<main class="paper podium"><h2>${icon('trophy')}${winner}</h2><p>${gap}</p>
- <div class="podiumTeams">${players.map((p,i)=>`<div class="team${i}">${face(i?7:1)}<b>${crewName(i)}${i===you?' · 我':''}</b><strong>${Math.round(p.right*100/total)} 分</strong><span>答对 ${p.right} / ${total}</span><b>${duration(p.time)}</b><small>送信 ${p.mail}/45 · 邮票 ${p.stamps}/9</small></div>`).join('')}</div>
+ <div class="podiumTeams">${players.map((p,i)=>`<div class="team${i}">${avatarVisual(p.avatar)}<b>${esc(p.name||crewName(i))}${i===you?' · 我':''}</b><strong>${Math.round(p.right*100/total)} 分</strong><span>答对 ${p.right} / ${total}</span><b>${duration(p.time)}</b><small>送信 ${p.mail}/45 · 邮票 ${p.stamps}/9</small></div>`).join('')}</div>
  <div class="center resultBtns">${me.right<total?btn('raceReview','练我的错题','aux'):''}${btn('raceRematch','再来一场','primary')}</div>
  ${btn('raceMenu','返回比赛大厅','testLink')}
  <p class="roomNote">服务器计时，含网络传输时间，不含等待对手的时间。</p>
  <table><thead><tr><th>同题对比</th><th>红翼队</th><th>蓝翼队</th></tr></thead><tbody>${rows}</tbody></table></main>`,'raceReport');
- sfx(delta>0?'perfect':'score');if(delta>=0)burst()
+ sfx(delta>0?'perfect':'score');if(delta>=0){burst();setTimeout(fireworks,80)}
+}
+
+function fireworks(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const colors=['#ff5f7a','#ffd43b','#55d6be','#7aa8ff','#c892ff'];
+ for(let n=0;n<3;n++)setTimeout(()=>{
+  const x=innerWidth*(.23+n*.27),y=innerHeight*(.22+(n%2)*.08);
+  for(let i=0;i<22;i++){const e=document.createElement('i'),a=i*Math.PI*2/22,s=65+Math.random()*90;e.className='firework';e.style.cssText=`left:${x}px;top:${y}px;background:${colors[(i+n)%colors.length]};--dx:${Math.cos(a)*s}px;--dy:${Math.sin(a)*s}px`;document.body.append(e);e.addEventListener('animationend',()=>e.remove(),{once:true})}
+ },n*180)
 }
