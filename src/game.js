@@ -524,7 +524,7 @@ const el=e.target.closest('button');if(!el||el.disabled)return;
 const [a,num]=el.dataset.do.split(':'),n=Number(num);
 enableAudio();
 if(a.startsWith('race'))return raceAction(a,n,el);
-if(['profileEdit','wechatLogin','profileSave'].includes(a))return raceAction(a,n,el);
+if(['profileEdit','wechatLogin','wechatOpen','profileSave'].includes(a))return raceAction(a,n,el);
 if(a==='profileAvatar')return raceAction(el.dataset.do,n,el);
 if(['home','map','book','go','start','mix','practice','pairs','switch','stars'].includes(a)){sfx('tap');return goTo(a,n)}
 if(a==='shortcuts')keyboardGuide();
