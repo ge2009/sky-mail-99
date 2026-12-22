@@ -18,7 +18,7 @@ out='''<!DOCTYPE html>
 <script>
 const voiceBank='''+bank+''';
 const icons='''+json.dumps(icons,ensure_ascii=False)+''';
-'''+read('qrcode.js')+read('islands.js')+read('race.js')+read('game.js')+'''
+'''+read('islands.js')+read('race.js')+read('game.js')+'''
 </script>
 <!-- Third-party licenses
 '''+read('fontlicense')+'\n'+read('lucide-license.txt')+'''--></body></html>'''

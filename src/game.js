@@ -31,7 +31,6 @@ show(`<header>${btn('book',art('letter')+'<span class="wide">已送达</span><sp
 <div class="titleWrap"><h1 aria-label="九九飞行邮局"><span data-text="九九">九九</span><span data-text="飞行邮局">飞行邮局</span></h1></div>
 <p>${dueNow().length?btn('mix',icon('refresh-cw')+'有旧信回来啦，温习一下！','revisit'):'和小柯一起，把 45 封信送到 9 座小岛！'}</p>
 <div class="actions center">${btn('go',icon('send')+(save.run?'继续飞行':save.stamps.length===9?'再飞一轮':save.stamps.length?'继续送信':'开始送信'),'primary')}${btn('map',icon('map')+'航线图','aux')}</div>
-${wechatHomeCard()}
 <div class="testPortal">${btn('tests',icon('trophy')+(save.exam?'继续测验':'随机测验')+keyBadge('T'),'testButton')}${btn('raceMenu',icon('goal')+'双人飞行赛'+keyBadge('P'),'testButton duelButton')}</div>
 </section>
 <section class="flyer"><svg class="speed" viewBox="0 0 400 200"><path d="M0 150Q130 85 400 50M20 178Q220 94 420 82" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" opacity=".66"/></svg>${btn('hello',plane(),'','aria-label="和小柯打招呼"')}</section>
@@ -524,7 +523,7 @@ const el=e.target.closest('button');if(!el||el.disabled)return;
 const [a,num]=el.dataset.do.split(':'),n=Number(num);
 enableAudio();
 if(a.startsWith('race'))return raceAction(a,n,el);
-if(['profileEdit','wechatLogin','wechatOpen','profileSave'].includes(a))return raceAction(a,n,el);
+if(['profileEdit','profileSave'].includes(a))return raceAction(a,n,el);
 if(a==='profileAvatar')return raceAction(el.dataset.do,n,el);
 if(['home','map','book','go','start','mix','practice','pairs','switch','stars'].includes(a)){sfx('tap');return goTo(a,n)}
 if(a==='shortcuts')keyboardGuide();
